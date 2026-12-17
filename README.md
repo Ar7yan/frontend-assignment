@@ -1,58 +1,44 @@
-# Frontend assignment: "What do I do first?"
+# All work: the Playhead
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of a studio's "All work" screen, so someone opening it at 10 am can see what to do first.
 
-![The starting screen](docs/starting-screen.png)
+**Live:** https://frontend-assignment-neon-eight.vercel.app/
 
-All names, clients and brands in this repo are made up.
+## The 3 questions
 
-## Your task
+1. **What is late, and who has it?** A red number at the top, red blocks left of today's line on the timeline, and a late count beside each person.
+2. **What is stuck?** Blocked or waiting in client review: the second number, and striped blocks on the timeline.
+3. **What is due by the next working day?** The third number. "Today" in the data is Friday 20 November, so this runs to Monday and leaves out jobs already counted as stuck.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## What I removed, grouped and moved, and why
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+**Removed from view** (nothing is deleted)
+- The 9-column table is folded under "See all jobs". With every row looking the same, late work got lost.
+- Done jobs are left off the timeline and "Do these first", because they need no action.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+**Grouped**
+- Blocked and client review count together as "stuck": both need someone to chase.
+- The timeline groups jobs by person, with the most late work on top.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+**Moved**
+- The three answers to the top.
+- Due date became a position on a timeline, with today as the playhead, like in a video editor.
+- "Do these first" lists late jobs, then urgent jobs due by Monday. Late jobs are ordered by priority, then oldest first.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+## Filters and states
 
-**AI tools are allowed.** Add a short note on how you used them.
+Search, person, client, type, status and priority filter the real data, and everything on the page updates.
+
+- Normal: `/`
+- Empty: `/?state=empty`
+- 5x load (250 jobs): `/?state=overloaded`. These are the real jobs copied with new IDs and shifted dates.
+
+Works on laptop and phone, in light and dark themes. No fields were added to the data.
 
 ## Run it
 
-No install needed. From this folder:
+`python3 -m http.server 8000`, then open http://localhost:8000. Plain HTML, CSS and JavaScript.
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
+## How I used AI
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+I used Claude to implement the playhead Idea by implementing changes in styles.css and then used cursor to review the repo.
