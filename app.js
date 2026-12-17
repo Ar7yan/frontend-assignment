@@ -1,6 +1,3 @@
-// Renders the "All work" page from data/work-items.json.
-// This is the starting point of the assignment: change anything you like.
-
 const STATUS_LABELS = {
   todo: "To do",
   in_progress: "In progress",
@@ -37,6 +34,35 @@ function renderRow(item, today) {
     </tr>`;
 }
 
+// The next weekday after today (from a Friday, that's Monday).
+function nextWorkingDay(today) {
+  const d = new Date(today + "T00:00:00Z");
+  do {
+    d.setUTCDate(d.getUTCDate() + 1);
+  } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  return d.toISOString().slice(0, 10);
+}
+
+function renderAnswers(items, today) {
+  const open = items.filter((i) => i.status !== "done");
+  const isStuck = (i) => i.status === "blocked" || i.status === "client_review";
+  const limit = nextWorkingDay(today);
+
+  const late = open.filter((i) => i.due < today);
+  const stuck = open.filter(isStuck);
+  const soon = open.filter((i) => !isStuck(i) && i.due >= today && i.due <= limit);
+
+  const cards = [
+    ["late", late.length, "late"],
+    ["stuck", stuck.length, "stuck"],
+    ["soon", soon.length, "due by Monday"],
+  ];
+
+  document.getElementById("answers").innerHTML = cards
+    .map(([type, count, label]) => `<div class="answer ${type}"><b>${count}</b> ${label}</div>`)
+    .join("");
+}
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
@@ -47,6 +73,7 @@ async function main() {
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
     .join("");
   document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
+  renderAnswers(items, today);
 }
 
 main();

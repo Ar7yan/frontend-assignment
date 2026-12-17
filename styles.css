@@ -161,3 +161,11 @@ h1 {
   text-align: right;
 }
 .due.is-overdue { color: var(--overdue); }
+
+/* Summary numbers */
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.answer { border-top: 4px solid; padding: 12px 16px; background: var(--sidebar); font-size: 14px; }
+.answer b { font-size: 40px; margin-right: 8px; }
+.answer.late { color: var(--overdue); }
+.answer.stuck { color: var(--accent); }
+.answer.soon { color: var(--ink); }
