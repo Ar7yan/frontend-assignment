@@ -1,3 +1,6 @@
+// Renders the "All work" page from data/work-items.json.
+// This is the starting point of the assignment: change anything you like.
+
 const STATUS_LABELS = {
   todo: "To do",
   in_progress: "In progress",
@@ -63,9 +66,41 @@ function renderAnswers(items, today) {
     .join("");
 }
 
+function renderFirst(items, today, people) {
+  const rank = { urgent: 0, high: 1, normal: 2, low: 3 };
+  const limit = nextWorkingDay(today);
+  const nameOf = (initials) => people.find((p) => p.initials === initials)?.name ?? initials;
+  const daysLate = (item) => Math.round((new Date(today) - new Date(item.due)) / 86400000);
+
+  const list = items
+    .filter((i) => i.status !== "done")
+    .filter((i) => i.due < today || (i.priority === "urgent" && i.due <= limit))
+    .sort((a, b) =>
+      (b.due < today) - (a.due < today) || // late jobs come first
+      rank[a.priority] - rank[b.priority] || // then by priority
+      a.due.localeCompare(b.due)); // then oldest first
+
+  document.getElementById("first-list").innerHTML = list
+    .map((item) => {
+      const late = item.due < today;
+      return `
+        <li class="job ${late ? "is-late" : ""}">
+          <span class="when">${late ? `${daysLate(item)}d late` : formatDue(item.due)}</span>
+          <span class="what">
+            <b>${escapeHtml(item.title)}</b>
+            <small>${item.priority === "urgent" ? "<em>Urgent</em> " : ""}${escapeHtml(item.brand)}</small>
+          </span>
+          <span class="state">${STATUS_LABELS[item.status]}</span>
+          <span class="who">${escapeHtml(item.owners.map(nameOf).join(", "))}</span>
+        </li>`;
+    })
+    .join("");
+}
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
+  const { people } = await (await fetch("data/people-and-clients.json")).json();
 
   const clients = [...new Set(items.map((i) => i.client))];
   document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
@@ -74,6 +109,7 @@ async function main() {
     .join("");
   document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
   renderAnswers(items, today);
+  renderFirst(items, today, people);
 }
 
 main();
