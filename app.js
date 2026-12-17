@@ -97,7 +97,7 @@ function renderFirst(items, today, people) {
     .join("");
 }
 
-function renderTimeline(items, today, people) {
+function renderTimeline(items, today, people, onlyPerson) {
   const open = items.filter((i) => i.status !== "done");
   const nameOf = (initials) => people.find((p) => p.initials === initials)?.name ?? initials;
 
@@ -124,6 +124,7 @@ function renderTimeline(items, today, people) {
 
   // The person with the most late jobs goes on top.
   const rows = people
+    .filter((person) => !onlyPerson || person.initials === onlyPerson)
     .map((person) => {
       const jobs = open.filter((i) => i.owners.includes(person.initials));
       return { person, jobs, late: jobs.filter((i) => i.due < today).length };
@@ -155,20 +156,70 @@ function renderTimeline(items, today, people) {
   };
 }
 
+// Fill each dropdown with the values found in the data.
+function fillFilters(form, items, people) {
+  const add = (name, pairs) => pairs.forEach(([value, label]) => form.elements[name].add(new Option(label, value)));
+  const unique = (field) => [...new Set(items.map((i) => i[field]))].sort().map((v) => [v, v]);
+
+  add("owner", people.map((p) => [p.initials, p.name]));
+  add("client", unique("client"));
+  add("type", unique("type"));
+  add("status", Object.entries(STATUS_LABELS));
+  add("priority", ["urgent", "high", "normal", "low"].map((p) => [p, p[0].toUpperCase() + p.slice(1)]));
+}
+
+function applyFilters(form, items) {
+  const f = Object.fromEntries(new FormData(form));
+  const q = f.q.trim().toLowerCase();
+  return items.filter((i) =>
+    (!q || `${i.id} ${i.title}`.toLowerCase().includes(q)) &&
+    (!f.owner || i.owners.includes(f.owner)) &&
+    (!f.client || i.client === f.client) &&
+    (!f.type || i.type === f.type) &&
+    (!f.status || i.status === f.status) &&
+    (!f.priority || i.priority === f.priority));
+}
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
   const { people } = await (await fetch("data/people-and-clients.json")).json();
+  const form = document.getElementById("filters");
 
   const clients = [...new Set(items.map((i) => i.client))];
-  document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
   document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
+    .map((c) => `<a class="nav-link" href="#" data-client="${escapeHtml(c)}">${escapeHtml(c)}</a>`)
     .join("");
-  document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
-  renderAnswers(items, today);
-  renderTimeline(items, today, people);
-  renderFirst(items, today, people);
+
+  // Redraw everything from the filtered jobs.
+  function render() {
+    const shown = applyFilters(form, items);
+    document.getElementById("subtitle").textContent =
+      shown.length === items.length
+        ? `${items.length} items across ${clients.length} clients`
+        : `${shown.length} of ${items.length} items match`;
+    document.getElementById("no-match").hidden = shown.length > 0;
+    document.getElementById("clip-detail").textContent = "Select a block to see the job.";
+    renderAnswers(shown, today);
+    renderTimeline(shown, today, people, form.elements.owner.value);
+    renderFirst(shown, today, people);
+    document.getElementById("rows").innerHTML = shown.map((item) => renderRow(item, today)).join("");
+  }
+
+  fillFilters(form, items, people);
+  form.addEventListener("input", render);
+  form.addEventListener("submit", (event) => event.preventDefault());
+  // The form clears itself after this event, so redraw a moment later.
+  form.addEventListener("reset", () => setTimeout(render));
+  document.getElementById("client-links").addEventListener("click", (event) => {
+    const link = event.target.closest("[data-client]");
+    if (!link) return;
+    event.preventDefault();
+    form.elements.client.value = link.dataset.client;
+    render();
+  });
+
+  render();
 }
 
 main();

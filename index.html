@@ -37,6 +37,17 @@
 
     <div id="answers" class="answers"></div>
 
+    <form id="filters" class="filters" role="search">
+      <input type="search" name="q" placeholder="Search title or job number" aria-label="Search title or job number">
+      <select name="owner" aria-label="Person"><option value="">Everyone</option></select>
+      <select name="client" aria-label="Client"><option value="">All clients</option></select>
+      <select name="type" aria-label="Type"><option value="">All types</option></select>
+      <select name="status" aria-label="Status"><option value="">Any status</option></select>
+      <select name="priority" aria-label="Priority"><option value="">Any priority</option></select>
+      <button type="reset">Clear filters</button>
+    </form>
+    <p id="no-match" class="clip-detail" hidden>No jobs match these filters. Press "Clear filters" to see everything.</p>
+
     <section class="playhead">
       <h2>The playhead</h2>
       <p class="hint">Each block is an open job, placed on its due date. The red line is today.</p>

@@ -206,3 +206,9 @@ button.clip { cursor: pointer; }
 .clip.is-picked, .clip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .clip-detail { min-height: 60px; margin: 12px 0 0; padding: 10px 14px; background: var(--sidebar); color: var(--ink-soft); }
 .clip-detail b { color: var(--ink); font-weight: 500; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.filters input, .filters select, .filters button { font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; }
+.filters input { flex: 1 1 220px; }
+.filters select, .filters button { cursor: pointer; }
