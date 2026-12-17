@@ -97,6 +97,64 @@ function renderFirst(items, today, people) {
     .join("");
 }
 
+function renderTimeline(items, today, people) {
+  const open = items.filter((i) => i.status !== "done");
+  const nameOf = (initials) => people.find((p) => p.initials === initials)?.name ?? initials;
+
+  // One column for every day, from the oldest due date to the latest.
+  const dates = [today, ...open.map((i) => i.due)].sort();
+  const days = [];
+  for (const d = new Date(dates[0]); d <= new Date(dates.at(-1)); d.setUTCDate(d.getUTCDate() + 1)) {
+    days.push(d.toISOString().slice(0, 10));
+  }
+
+  const clip = (item) => {
+    const classes = ["clip"];
+    if (item.due < today) classes.push("late");
+    if (item.status === "blocked" || item.status === "client_review") classes.push("stuck");
+    const label = `${item.title}, due ${formatDue(item.due)}, ${STATUS_LABELS[item.status]}`;
+    return `<button type="button" class="${classes.join(" ")}" data-id="${escapeHtml(item.id)}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"></button>`;
+  };
+
+  const column = (day) => `${day === today ? "is-today" : ""} ${[0, 6].includes(new Date(day).getUTCDay()) ? "is-weekend" : ""}`;
+
+  const head = `<div class="track head"><span class="person"></span>${days
+    .map((day) => `<span class="day ${column(day)}">${day === today ? "Today" : Number(day.slice(8))}</span>`)
+    .join("")}</div>`;
+
+  // The person with the most late jobs goes on top.
+  const rows = people
+    .map((person) => {
+      const jobs = open.filter((i) => i.owners.includes(person.initials));
+      return { person, jobs, late: jobs.filter((i) => i.due < today).length };
+    })
+    .filter((row) => row.jobs.length)
+    .sort((a, b) => b.late - a.late || b.jobs.length - a.jobs.length)
+    .map(({ person, jobs, late }) => `
+      <div class="track">
+        <span class="person">${escapeHtml(person.name.split(" ")[0])}${late ? ` <em>${late} late</em>` : ""}</span>
+        ${days.map((day) => `<span class="day ${column(day)}">${jobs.filter((i) => i.due === day).map(clip).join("")}</span>`).join("")}
+      </div>`)
+    .join("");
+
+  const timeline = document.getElementById("timeline");
+  timeline.style.setProperty("--days", days.length);
+  timeline.innerHTML = head + rows;
+
+  timeline.onclick = (event) => {
+    const button = event.target.closest("[data-id]");
+    if (!button) return;
+    const item = items.find((i) => i.id === button.dataset.id);
+    timeline.querySelectorAll(".is-picked").forEach((el) => el.classList.remove("is-picked"));
+    timeline.querySelectorAll(`[data-id="${item.id}"]`).forEach((el) => el.classList.add("is-picked"));
+    document.getElementById("clip-detail").innerHTML = `
+      <b>${escapeHtml(item.title)}</b><br>
+      ${escapeHtml(item.id)}, ${escapeHtml(item.client)} (${escapeHtml(item.brand)}), ${escapeHtml(item.type)}<br>
+      ${STATUS_LABELS[item.status]}, ${escapeHtml(item.priority)} priority, due ${formatDue(item.due)}.
+      Owners: ${escapeHtml(item.owners.map(nameOf).join(", "))}`;
+  };
+}
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
@@ -109,6 +167,7 @@ async function main() {
     .join("");
   document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
   renderAnswers(items, today);
+  renderTimeline(items, today, people);
   renderFirst(items, today, people);
 }
 

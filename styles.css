@@ -183,3 +183,26 @@ h1 {
 .state, .who { color: var(--ink-soft); }
 .all-jobs summary { cursor: pointer; font: 400 20px var(--serif); margin-bottom: 8px; }
 .table-scroll { overflow-x: auto; }
+
+/* Playhead timeline */
+.playhead { margin-bottom: 32px; }
+.playhead h2 { margin: 0; font: 400 26px var(--serif); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 12px; color: var(--ink-soft); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.timeline { min-width: 760px; }
+.track { display: grid; grid-template-columns: 110px repeat(var(--days), 1fr); border-bottom: 1px solid var(--rule); }
+.person { align-self: center; font-weight: 500; }
+.person em { display: block; font-style: normal; font-size: 11px; color: var(--overdue); }
+.day { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px; min-height: 40px; padding: 4px 1px; }
+.head .day { min-height: 24px; font-size: 11px; color: var(--muted); }
+.day.is-weekend { background: var(--sidebar); }
+.day.is-today { border-left: 3px solid var(--overdue); }
+.head .is-today { color: var(--overdue); font-weight: 500; }
+.clip { display: inline-block; width: 13px; height: 18px; padding: 0; border: 1.5px solid var(--ink-soft); border-radius: 2px; background: transparent; }
+button.clip { cursor: pointer; }
+.clip.late { border-color: var(--overdue); background: var(--overdue); }
+.clip.stuck { border-color: var(--accent); background: repeating-linear-gradient(45deg, var(--accent) 0 2px, transparent 2px 4px); }
+.clip.late.stuck { border-color: var(--overdue); background: repeating-linear-gradient(45deg, var(--overdue) 0 3px, transparent 3px 5px); }
+.clip.is-picked, .clip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.clip-detail { min-height: 60px; margin: 12px 0 0; padding: 10px 14px; background: var(--sidebar); color: var(--ink-soft); }
+.clip-detail b { color: var(--ink); font-weight: 500; }

@@ -37,6 +37,19 @@
 
     <div id="answers" class="answers"></div>
 
+    <section class="playhead">
+      <h2>The playhead</h2>
+      <p class="hint">Each block is an open job, placed on its due date. The red line is today.</p>
+      <p class="legend">
+        <span><i class="clip late"></i> Late</span>
+        <span><i class="clip stuck"></i> Stuck</span>
+        <span><i class="clip late stuck"></i> Late and stuck</span>
+        <span><i class="clip"></i> On track</span>
+      </p>
+      <div class="table-scroll"><div id="timeline" class="timeline"></div></div>
+      <p id="clip-detail" class="clip-detail" aria-live="polite">Select a block to see the job.</p>
+    </section>
+
     <section class="first">
       <h2>Do these first</h2>
       <p class="hint">Late jobs, then urgent jobs due by Monday.</p>
