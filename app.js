@@ -66,6 +66,8 @@ function renderAnswers(items, today) {
     .join("");
 }
 
+let showAll = false; // "Do these first" shows 12 jobs until asked for more
+
 function renderFirst(items, today, people) {
   const rank = { urgent: 0, high: 1, normal: 2, low: 3 };
   const limit = nextWorkingDay(today);
@@ -80,7 +82,12 @@ function renderFirst(items, today, people) {
       rank[a.priority] - rank[b.priority] || // then by priority
       a.due.localeCompare(b.due)); // then oldest first
 
+  const more = document.getElementById("show-more");
+  more.hidden = list.length <= 12;
+  more.textContent = showAll ? "Show fewer" : `Show all ${list.length}`;
+
   document.getElementById("first-list").innerHTML = list
+    .slice(0, showAll ? list.length : 12)
     .map((item) => {
       const late = item.due < today;
       return `
@@ -180,9 +187,41 @@ function applyFilters(form, items) {
     (!f.priority || i.priority === f.priority));
 }
 
+// Demo data for the "5x" state: four extra copies with new IDs and shifted dates.
+function overload(items) {
+  return [0, -2, 1, 3, 6].flatMap((shift, copy) =>
+    items.map((item) => {
+      if (copy === 0) return item;
+      const due = new Date(item.due);
+      due.setUTCDate(due.getUTCDate() + shift);
+      return { ...item, id: `${item.id}-${copy + 1}`, due: due.toISOString().slice(0, 10) };
+    }));
+}
+
+// The theme follows the device until the person picks one.
+function setUpTheme() {
+  const root = document.documentElement;
+  const button = document.getElementById("theme");
+  const isDark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const label = () => { button.textContent = isDark() ? "Light theme" : "Dark theme"; };
+
+  try { const saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch {}
+  label();
+  button.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
+  });
+}
+
 async function main() {
+  setUpTheme();
   const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
+  const data = await res.json();
+  const today = data.today;
+  const demo = new URLSearchParams(location.search).get("state") || "normal";
+  const items = demo === "empty" ? [] : demo === "overloaded" ? overload(data.items) : data.items;
+  document.querySelector(`[data-state="${CSS.escape(demo)}"]`)?.setAttribute("aria-current", "true");
   const { people } = await (await fetch("data/people-and-clients.json")).json();
   const form = document.getElementById("filters");
 
@@ -206,7 +245,18 @@ async function main() {
     document.getElementById("rows").innerHTML = shown.map((item) => renderRow(item, today)).join("");
   }
 
+  if (!items.length) {
+    document.getElementById("subtitle").textContent = "No jobs yet";
+    document.getElementById("empty").hidden = false;
+    document.getElementById("content").hidden = true;
+    return;
+  }
+
   fillFilters(form, items, people);
+  document.getElementById("show-more").addEventListener("click", () => {
+    showAll = !showAll;
+    render();
+  });
   form.addEventListener("input", render);
   form.addEventListener("submit", (event) => event.preventDefault());
   // The form clears itself after this event, so redraw a moment later.

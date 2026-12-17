@@ -35,6 +35,21 @@
       <p class="subtitle" id="subtitle"></p>
     </header>
 
+    <nav class="tools" aria-label="View options">
+      <span>Demo data:</span>
+      <a href="?" data-state="normal">Normal</a>
+      <a href="?state=empty" data-state="empty">Empty</a>
+      <a href="?state=overloaded" data-state="overloaded">5x load</a>
+      <button type="button" id="theme">Dark theme</button>
+    </nav>
+
+    <div id="empty" class="empty" hidden>
+      <h2>Nothing on the slate</h2>
+      <p>Jobs appear here once they are added. Late, stuck and due-soon work will show first.</p>
+      <a href="?">View sample jobs</a>
+    </div>
+
+    <div id="content">
     <div id="answers" class="answers"></div>
 
     <form id="filters" class="filters" role="search">
@@ -65,6 +80,7 @@
       <h2>Do these first</h2>
       <p class="hint">Late jobs, then urgent jobs due by Monday.</p>
       <ul id="first-list"></ul>
+      <button type="button" id="show-more" class="more" hidden></button>
     </section>
 
     <details class="all-jobs">
@@ -89,6 +105,7 @@
     </table>
       </div>
     </details>
+    </div>
   </main>
 
   <script type="module" src="app.js"></script>
